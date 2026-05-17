@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Review Response Vault</title>
+  <style>
+    :root {
+      --accent: #2563eb;
+      --ink: #1e293b;
+      --mute: #64748b;
+      --rule: #e2e8f0;
+      --paper: #ffffff;
+      --highlight: #dbeafe;
+      --success: #16a34a;
+      --warning: #ea580c;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm;
+    }
+
+    @media screen {
+      html { background: #e2e8f0; }
+      body { margin: 0; padding: 20px 0; }
+      body > section {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0 auto 20px;
+        background: #fff;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+        box-sizing: border-box;
+        overflow: hidden;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.55;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== COVER ========== */
+    .cover {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+      color: #f8fafc;
+      padding: 40mm 20mm;
+      min-height: 268mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+    }
+
+    .cover-tag {
+      font-size: 8pt;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 8mm;
+    }
+
+    .cover h1 {
+      font-size: 32pt;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 8mm 0;
+      color: #ffffff;
+    }
+
+    .cover .subtitle {
+      font-size: 14pt;
+      line-height: 1.5;
+      color: #94a3b8;
+      margin: 0 0 20mm 0;
+    }
+
+    .cover-meta {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 10mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .meta-stats {
+      display: flex;
+      gap: 15mm;
+    }
+
+    .meta-stat {
+      text-align: center;
+    }
+
+    .meta-stat .num {
+      font-size: 24pt;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+
+    .meta-stat .lbl {
+      font-size: 7pt;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64748b;
+      margin-top: 2mm;
+    }
+
+    .cover-info {
+      font-size: 8pt;
+      color: #475569;
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    /* ========== PAGE ========== */
+    .page {
+      padding: 15mm 18mm;
+      min-height: 261mm;
+      page-break-after: always;
+      position: relative;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+    }
+
+    .running-header {
+      position: absolute;
+      top: 0;
+      left: 18mm;
+      right: 18mm;
+      height: 8mm;
+      border-bottom: 0.5pt solid #cbd5e1;
+      font-size: 8pt;
+      color: #64748b;
+      line-height: 8mm;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .running-footer {
+      position: absolute;
+      bottom: 0;
+      left: 18mm;
+      right: 18mm;
+      height: 8mm;
+      border-top: 0.5pt solid #cbd5e1;
+      font-size: 8pt;
+      color: #64748b;
+      line-height: 8mm;
+      text-align: center;
+    }
+
+    /* ========== TOC ========== */
+    .toc {
+      padding-top: 12mm;
+    }
+
+    .toc h2 {
+      font-size: 18pt;
+      font-weight: 700;
+      margin: 0 0 10mm 0;
+      color: var(--ink);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .toc-list li {
+      padding: 4mm 0;
+      border-bottom: 0.5pt solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .toc-list .page-ref {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ========== SECTIONS ========== */
+    .section-num {
+      font-size: 8pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3mm;
+    }
+
+    h2.section {
+      font-size: 18pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 5mm 0;
+      page-break-after: avoid;
+    }
+
+    .section-line {
+      height: 2pt;
+      background: var(--accent);
+      width: 40mm;
+      margin-bottom: 8mm;
+    }
+
+    h3 {
+      font-size: 13pt;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 8mm 0 4mm 0;
+      page-break-after: avoid;
+    }
+
+    p.lead {
+      font-size: 11pt;
+      color: var(--mute);
+      margin: 0 0 8mm 0;
+    }
+
+    p {
+      margin: 0 0 5mm 0;
+    }
+
+    /* ========== TEMPLATE BOXES ========== */
+    .template-box {
+      background: var(--highlight);
+      border-left: 3pt solid var(--accent);
+      padding: 6mm 8mm;
+      margin: 6mm 0;
+      page-break-inside: avoid;
+    }
+
+    .template-box h4 {
+      font-size: 10pt;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 3mm 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .template-box .response {
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .template-box .response::before {
+      content: '"';
+    }
+
+    .template-box .response::after {
+      content: '"';
+    }
+
+    .template-box .meta {
+      font-size: 8pt;
+      color: var(--mute);
+      margin-top: 3mm;
+      font-style: normal;
+    }
+
+    /* ========== LISTS ========== */
+    ul, ol {
+      margin: 0 0 6mm 0;
+      padding-left: 8mm;
+    }
+
+    li {
+      margin-bottom: 2mm;
+    }
+
+    /* ========== TABLES ========== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin: 6mm 0;
+      page-break-inside: avoid;
+    }
+
+    th {
+      background: var(--ink);
+      color: #fff;
+      padding: 4mm 5mm;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 3mm 5mm;
+      border-bottom: 0.5pt solid var(--rule);
+    }
+
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    /* ========== CHECKLIST ========== */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 6mm 0;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 3mm;
+      padding: 2mm 0;
+    }
+
+    .checklist .checkbox {
+      width: 5mm;
+      height: 5mm;
+      border: 1pt solid var(--ink);
+      flex-shrink: 0;
+      margin-top: 1mm;
+    }
+
+    /* ========== CALLOUTS ========== */
+    .callout {
+      background: #fef3c7;
+      border-left: 3pt solid #f59e0b;
+      padding: 5mm 8mm;
+      margin: 6mm 0;
+      page-break-inside: avoid;
+    }
+
+    .callout.tip {
+      background: #d1fae5;
+      border-color: var(--success);
+    }
+
+    .callout.warning {
+      background: #fee2e2;
+      border-color: var(--danger);
+    }
+
+    .callout h4 {
+      font-size: 9pt;
+      font-weight: 700;
+      margin: 0 0 2mm 0;
+      text-transform: uppercase;
+    }
+
+    .callout p {
+      margin: 0;
+      font-size: 9.5pt;
+    }
+
+    /* ========== BADGE ========== */
+    .badge {
+      display: inline-block;
+      padding: 1mm 3mm;
+      border-radius: 2pt;
+      font-size: 8pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-star { background: #fef3c7; color: #92400e; }
+    .badge-bad { background: #fee2e2; color: #991b1b; }
+    .badge-neutral { background: #e2e8f0; color: #475569; }
+    .badge-tip { background: #d1fae5; color: #065f46; }
+
+    /* ========== GRID ========== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8mm;
+    }
+
+    .grid-card {
+      background: #f8fafc;
+      padding: 6mm;
+      border: 0.5pt solid var(--rule);
+      page-break-inside: avoid;
+    }
+
+    .grid-card h4 {
+      font-size: 11pt;
+      font-weight: 600;
+      margin: 0 0 3mm 0;
+      color: var(--ink);
+    }
+
+    .grid-card p {
+      font-size: 9.5pt;
+      color: var(--mute);
+      margin: 0;
+    }
+
+    /* ========== EXAMPLE BOX ========== */
+    .example-box {
+      background: #f1f5f9;
+      padding: 6mm;
+      margin: 6mm 0;
+      border: 0.5pt dashed #94a3b8;
+      page-break-inside: avoid;
+    }
+
+    .example-box .label {
+      font-size: 8pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--mute);
+      margin-bottom: 3mm;
+    }
+
+    .example-box blockquote {
+      margin: 0;
+      padding: 0;
+      font-style: italic;
+      color: var(--ink);
+    }
+
+    /* ========== PAGE BREAK HELPERS ========== */
+    .avoid-break {
+      page-break-inside: avoid;
+    }
+
+    .page-start {
+      padding-top: 15mm;
+    }
+
+    /* ========== FOOTER STYLES ========== */
+    .footer-meta {
+      margin-top: 10mm;
+      padding-top: 5mm;
+      border-top: 0.5pt solid var(--rule);
+      font-size: 8pt;
+      color: var(--mute);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== COVER PAGE ========== -->
+<section class="cover">
+  <div>
+    <span class="cover-tag">Digital Product Suite</span>
+    <h1>AI Review Response Vault</h1>
+    <p class="subtitle">Reply to Good, Bad, and Awkward Reviews Without Sounding Robotic</p>
+  </div>
+  <div class="cover-meta">
+    <div class="meta-stats">
+      <div class="meta-stat">
+        <div class="num">25+</div>
+        <div class="lbl">Templates</div>
+      </div>
+      <div class="meta-stat">
+        <div class="num">10</div>
+        <div class="lbl">Sections</div>
+      </div>
+      <div class="meta-stat">
+        <div class="num">Pro</div>
+        <div class="lbl">Quality</div>
+      </div>
+    </div>
+    <div class="cover-info">
+      Business Reputation Management<br/>
+      Professional Response Templates<br/>
+      Version 1.0 &middot; 2026
+    </div>
+  </div>
+</section>
+
+<!-- ========== TABLE OF CONTENTS ========== -->
+<section class="page" id="toc">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Table of Contents</span>
+  </div>
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul class="toc-list">
+      <li><a href="#sec-intro"><span>Introduction: Why Your Review Responses Matter</span><span class="page-ref">3</span></a></li>
+      <li><a href="#sec-5star"><span>Section 1: 5-Star Review Response Templates</span><span class="page-ref">4</span></a></li>
+      <li><a href="#sec-bad"><span>Section 2: Bad Review Response Templates</span><span class="page-ref">7</span></a></li>
+      <li><a href="#sec-neutral"><span>Section 3: Neutral Review Responses</span><span class="page-ref">10</span></a></li>
+      <li><a href="#sec-false"><span>Section 4: False Claim Response Guide</span><span class="page-ref">12</span></a></li>
+      <li><a href="#sec-prompts"><span>Section 5: AI Review Response Prompts</span><span class="page-ref">14</span></a></li>
+      <li><a href="#sec-tone"><span>Section 6: Tone Adjustment Guide</span><span class="page-ref">16</span></a></li>
+      <li><a href="#sec-brand"><span>Section 7: Brand Voice Checklist</span><span class="page-ref">18</span></a></li>
+      <li><a href="#sec-public"><span>Section 8: Public vs Private Response Rules</span><span class="page-ref">20</span></a></li>
+      <li><a href="#sec-recovery"><span>Section 9: Review Recovery Script</span><span class="page-ref">22</span></a></li>
+      <li><a href="#sec-audit"><span>Section 10: Monthly Review Audit Sheet</span><span class="page-ref">24</span></a></li>
+    </ul>
+  </div>
+  <div class="running-footer">2</div>
+</section>
+
+<!-- ========== SECTION: INTRODUCTION ========== -->
+<section class="page" id="sec-intro">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Introduction</span>
+  </div>
+  <span class="section-num">Introduction</span>
+  <h2 class="section">Why Your Review Responses Matter</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Every review is a conversation starter. Whether glowing or devastating, your response shapes how potential customers see your business.</p>
+
+  <h3>The Power of Professional Responses</h3>
+  <p>Studies show that 93% of consumers read online reviews to determine the quality of a local business, and 91% of consumers regularly or always read online reviews. Your response strategy directly impacts customer perception and conversion rates.</p>
+
+  <div class="callout tip">
+    <h4>Key Insight</h4>
+    <p>A thoughtful response to a negative review can actually increase trust in your brand. 62% of consumers say they are more likely to trust a business that responds to reviews professionally.</p>
+  </div>
+
+  <h3>What This Vault Provides</h3>
+  <p>This comprehensive guide gives you everything you need to respond to every type of review with confidence:</p>
+  <ul>
+    <li><strong>25+ Ready-to-Use Templates</strong> &mdash; Copy, customize, and deploy in minutes</li>
+    <li><strong>AI-Powered Prompts</strong> &mdash; Generate custom responses with ChatGPT and Claude</li>
+    <li><strong>Strategic Frameworks</strong> &mdash; Know exactly when to respond publicly vs. privately</li>
+    <li><strong>Tone Adjustment Tools</strong> &mdash; Match any brand voice or industry standard</li>
+    <li><strong>Recovery Scripts</strong> &mdash; Turn negative reviews into opportunities</li>
+  </ul>
+
+  <div class="callout">
+    <h4>How to Use This Vault</h4>
+    <p>Each section is designed to be modular. Start with the templates that match your immediate needs, then explore advanced strategies as you become more comfortable with the process.</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">3</div>
+</section>
+
+<!-- ========== SECTION 1: 5-STAR REVIEW TEMPLATES ========== -->
+<section class="page" id="sec-5star">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>5-Star Review Templates</span>
+  </div>
+  <span class="section-num">Section 1</span>
+  <h2 class="section">5-Star Review Response Templates</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Thank your happy customers without sounding generic. These templates add personality while expressing genuine appreciation.</p>
+
+  <h3>Template 1: The Classic Thank You</h3>
+  <div class="template-box">
+    <h4>Best For: Standard Positive Reviews</h4>
+    <p class="response">Dear [Name], Thank you so much for your wonderful review! We're thrilled to hear you had such a great experience with [specific service/product]. Our team takes great pride in what we do, and your kind words mean the world to us. We hope to see you again soon!</p>
+    <p class="meta">Tone: Warm and professional &middot; Response time: Same day</p>
+  </div>
+
+  <h3>Template 2: The Specific Appreciation</h3>
+  <div class="template-box">
+    <h4>Best For: Reviews with Specific Details</h4>
+    <p class="response">Hi [Name], We truly appreciate you taking the time to share your experience! We're especially glad to hear that [specific compliment mentioned] made a difference for you. Our team will be so happy to hear your feedback. Thank you for choosing [Business Name], and we look forward to serving you again!</p>
+    <p class="meta">Tone: Personal and specific &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Template 3: The Community Builder</h3>
+  <div class="template-box">
+    <h4>Best For: Local Businesses Building Community</h4>
+    <p class="response">Hey [Name]! You made our day! We're so grateful to have amazing customers like you in our community. Your support drives us to keep pushing for excellence every single day. Remember that you're always welcome back, and don't forget to follow us on social media for exclusive offers!</p>
+    <p class="meta">Tone: Casual and friendly &middot; Response time: Same day</p>
+  </div>
+
+  <h3>Template 4: The Loyalty Booster</h3>
+  <div class="template-box">
+    <h4>Best For: Returning Customers</h4>
+    <p class="response">Dear [Name], It was wonderful seeing you again! Your loyalty means everything to us, and we're so happy that every visit exceeds your expectations. As a token of our appreciation, we'd love to offer you [discount/exclusive offer] on your next visit. Just mention this review!</p>
+    <p class="meta">Tone: Appreciative and rewarding &middot; Response time: Same day</p>
+  </div>
+
+  <div class="callout tip">
+    <h4>Pro Tip</h4>
+    <p>Always personalize your responses by mentioning specific details from the review. This shows you actually read it and care about their experience.</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">4</div>
+</section>
+
+<section class="page" id="sec-5star-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>5-Star Review Templates (Continued)</span>
+  </div>
+  <span class="section-num">Section 1 &middot; Continued</span>
+  <h2 class="section">5-Star Review Response Templates</h2>
+  <div class="section-line"></div>
+
+  <h3>Template 5: The Team Recognition</h3>
+  <div class="template-box">
+    <h4>Best For: Reviews Mentioning Specific Staff Members</h4>
+    <p class="response">Hi [Name], Thank you for your amazing feedback! We've shared your kind words with [Staff Member Name], and they were absolutely delighted. Our entire team works hard to create memorable experiences, and reviews like yours make it all worthwhile. We appreciate you!</p>
+    <p class="meta">Tone: Team-oriented and grateful &middot; Response time: Same day</p>
+  </div>
+
+  <h3>Template 6: The Social Proof Builder</h3>
+  <div class="template-box">
+    <h4>Best For: Encouraging More Reviews</h4>
+    <p class="response">Dear [Name], Your review brightened our entire week! We're so glad you enjoyed your experience with us. If you ever have any questions or need anything in the future, please don't hesitate to reach out. Also, we'd love for you to share your experience with friends and family! Thank you again for your support.</p>
+    <p class="meta">Tone: Warm and networking-focused &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Quick Reference: Response Timing</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Review Rating</th>
+        <th>Response Time</th>
+        <th>Priority</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>5 Stars (detailed)</td>
+        <td>Same day</td>
+        <td><span class="badge badge-tip">High</span></td>
+      </tr>
+      <tr>
+        <td>5 Stars (generic)</td>
+        <td>Within 24 hours</td>
+        <td><span class="badge badge-neutral">Medium</span></td>
+      </tr>
+      <tr>
+        <td>4 Stars</td>
+        <td>Within 24 hours</td>
+        <td><span class="badge badge-tip">High</span></td>
+      </tr>
+      <tr>
+        <td>3 Stars</td>
+        <td>Within 12 hours</td>
+        <td><span class="badge badge-bad">Urgent</span></td>
+      </tr>
+      <tr>
+        <td>1-2 Stars</td>
+        <td>Within 2 hours</td>
+        <td><span class="badge badge-bad">Critical</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Template 7: The Seasonal/Holiday Special</h3>
+  <div class="template-box">
+    <h4>Best For: Holiday Seasons or Special Occasions</h4>
+    <p class="response">Hi [Name], We were so touched by your review! The holidays are even more special when we hear from wonderful customers like you. Thank you for being part of our journey this season. From all of us at [Business Name], we wish you and your family a wonderful [holiday/season] and a fantastic new year!</p>
+    <p class="meta">Tone: Festive and heartfelt &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">5</div>
+</section>
+
+<section class="page" id="sec-5star-3">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>5-Star Review Templates (Continued)</span>
+  </div>
+  <span class="section-num">Section 1 &middot; Advanced</span>
+  <h2 class="section">5-Star Review Response Templates</h2>
+  <div class="section-line"></div>
+
+  <h3>Template 8: The Long-Haul Customer</h3>
+  <div class="template-box">
+    <h4>Best For: Reviews from Long-Term or VIP Customers</h4>
+    <p class="response">Dear [Name], Wow, [X years/months] of supporting us! Your loyalty is truly the backbone of our business, and we can't thank you enough. You've seen us grow, and we've watched your business/family thrive. Here's to many more years together. You hold a special place in our [Business Name] family!</p>
+    <p class="meta">Tone: Sentimental and appreciative &middot; Response time: Same day</p>
+  </div>
+
+  <h3>Template 9: The First-Time Customer</h3>
+  <div class="template-box">
+    <h4>Best For: New Customer's First Great Experience</h4>
+    <p class="response">Hi [Name], Welcome to the [Business Name] family! We're absolutely thrilled that your first experience with us was 5-star worthy! Our goal is to make every visit even better than the last. Don't be a stranger, and please reach out if there's anything we can do for you. Thanks for choosing us!</p>
+    <p class="meta">Tone: Excited and welcoming &middot; Response time: Same day</p>
+  </div>
+
+  <h3>Template 10: The Product-Specific Fan</h3>
+  <div class="template-box">
+    <h4>Best For: Reviews Praising Specific Products/Services</h4>
+    <p class="response">Hi [Name], You nailed it with your review! We're so glad [specific product/service] exceeded your expectations. Our team puts incredible care into [that area], and it's wonderful to know it's showing. We'll make sure to pass along your praise. Thanks for sharing your experience!</p>
+    <p class="meta">Tone: Product-focused and appreciative &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>5-Star Response Checklist</h3>
+  <ul class="checklist">
+    <li><span class="checkbox"></span> Used the customer's first name or username</li>
+    <li><span class="checkbox"></span> Mentioned specific details from their review</li>
+    <li><span class="checkbox"></span> Expressed genuine gratitude</li>
+    <li><span class="checkbox"></span> Invited them to return or connect</li>
+    <li><span class="checkbox"></span> Responded within 24 hours</li>
+    <li><span class="checkbox"></span> Maintained brand voice consistency</li>
+    <li><span class="checkbox"></span> Proofread for grammar/spelling</li>
+  </ul>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">6</div>
+</section>
+
+<!-- ========== SECTION 2: BAD REVIEW TEMPLATES ========== -->
+<section class="page" id="sec-bad">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Bad Review Templates</span>
+  </div>
+  <span class="section-num">Section 2</span>
+  <h2 class="section">Bad Review Response Templates</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Turn negative reviews into opportunities for recovery. These templates help you respond professionally while protecting your brand reputation.</p>
+
+  <div class="callout warning">
+    <h4>Critical Rule</h4>
+    <p>Never be defensive, argumentative, or dismissive. Your response is public and shapes perception of ALL potential customers reading it.</p>
+  </div>
+
+  <h3>Template 1: The Immediate Acknowledgment</h3>
+  <div class="template-box">
+    <h4>Best For: Urgent Issues Requiring Quick Response</h4>
+    <p class="response">Dear [Name], Thank you for bringing this to our attention. We sincerely apologize for your experience, and we take your feedback very seriously. Please DM us or contact us directly at [email/phone] so we can make this right. We value your business and want to ensure your next visit is exceptional.</p>
+    <p class="meta">Tone: Apologetic and action-oriented &middot; Response time: Within 2 hours</p>
+  </div>
+
+  <h3>Template 2: The Service Failure Apology</h3>
+  <div class="template-box">
+    <h4>Best For: Service-Based Businesses (Restaurants, Salons, etc.)</h4>
+    <p class="response">Hi [Name], I'm genuinely sorry to hear about your experience with us. This is not the standard of service we strive to provide, and I understand your frustration. We would love the opportunity to discuss this further and make it up to you. Please reach out to [contact info] so we can personally address your concerns.</p>
+    <p class="meta">Tone: Sincere and personal &middot; Response time: Within 4 hours</p>
+  </div>
+
+  <h3>Template 3: The Product Issue Response</h3>
+  <div class="template-box">
+    <h4>Best For: Product-Based Businesses with Defect Issues</h4>
+    <p class="response">Dear [Name], We're so sorry your experience didn't meet expectations. We take product quality very seriously and want to resolve this for you immediately. Could you please send us your order number and photos of the issue? We'll make this right&mdash;either with a replacement, refund, or store credit. Your satisfaction is our priority.</p>
+    <p class="meta">Tone: Solution-focused and accommodating &middot; Response time: Within 12 hours</p>
+  </div>
+
+  <h3>Template 4: The Wait Time Complaint</h3>
+  <div class="template-box">
+    <h4>Best For: Businesses with Long Wait Times</h4>
+    <p class="response">Hi [Name], Thank you for your feedback, and we apologize for the wait you experienced. We know your time is valuable, and we're actively working to improve our [process/appointments/operations]. To show our appreciation for your patience, we'd love to offer you [discount/free service] on your next visit. Hope to see you again soon!</p>
+    <p class="meta">Tone: Apologetic and compensating &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">7</div>
+</section>
+
+<section class="page" id="sec-bad-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Bad Review Templates (Continued)</span>
+  </div>
+  <span class="section-num">Section 2 &middot; Continued</span>
+  <h2 class="section">Bad Review Response Templates</h2>
+  <div class="section-line"></div>
+
+  <h3>Template 5: The Staff Interaction Issue</h3>
+  <div class="template-box">
+    <h4>Best For: Issues Involving Staff Behavior</h4>
+    <p class="response">Dear [Name], Thank you for sharing your experience. I'm sorry to hear that your interaction with our team didn't meet your expectations. This is not representative of how we train our staff, and we will use your feedback to improve. We'd like to personally reach out to discuss this further. Please contact us at [contact info].</p>
+    <p class="meta">Tone: Professional and corrective &middot; Response time: Within 4 hours</p>
+  </div>
+
+  <h3>Template 6: The Pricing Concern</h3>
+  <div class="template-box">
+    <h4>Best For: Complaints About Price/Value</h4>
+    <p class="response">Hi [Name], We appreciate you sharing your perspective, and we're sorry you felt the experience didn't justify the price. At [Business Name], we're committed to providing [quality/experience/value], and we understand this is subjective. We'd love to understand your concerns better and see if we can address them. Feel free to reach out directly.</p>
+    <p class="meta">Tone: Empathetic but not defensive &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Template 7: The Cleanliness Complaint</h3>
+  <div class="template-box">
+    <h4>Best For: Restaurants, Hotels, Retail, Medical Offices</h4>
+    <p class="response">Dear [Name], Thank you for bringing this to our attention. Cleanliness is absolutely essential to us, and we apologize that your visit fell short in this area. We have addressed this with our team and implemented additional cleaning protocols. We hope you'll give us another chance to provide the experience you deserve.</p>
+    <p class="meta">Tone: Reassuring and corrective &middot; Response time: Within 12 hours</p>
+  </div>
+
+  <h3>Template 8: The Miscommunication Issue</h3>
+  <div class="template-box">
+    <h4>Best For: Issues Stemming from Poor Communication</h4>
+    <p class="response">Hi [Name], I'm sorry there was confusion around [topic]. We understand how frustrating miscommunication can be, and we take responsibility for not being clearer. We're reviewing our [process/documentation/communication] to prevent this in the future. We'd love to clarify things directly with you. Please reach out!</p>
+    <p class="meta">Tone: Accountable and improving &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <div class="callout tip">
+    <h4>Remember</h4>
+    <p>Always move the conversation to private channels (DM, email, phone) after the initial public acknowledgment. This shows you care without airing all details publicly.</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">8</div>
+</section>
+
+<section class="page" id="sec-bad-3">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Bad Review Templates (Advanced)</span>
+  </div>
+  <span class="section-num">Section 2 &middot; Advanced Strategies</span>
+  <h2 class="section">Bad Review Response Templates</h2>
+  <div class="section-line"></div>
+
+  <h3>Template 9: The Competitor Comparison</h3>
+  <div class="template-box">
+    <h4>Best For: Reviews Comparing You Unfavorably to Competitors</h4>
+    <p class="response">Dear [Name], Thank you for your feedback. We respect that every business has its strengths, and we're always looking to improve. We would love to learn more about your expectations so we can better serve you in the future. Please reach out to discuss how we can exceed your expectations next time.</p>
+    <p class="meta">Tone: Gracious and open to feedback &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Template 10: The Online vs. In-Person Disconnect</h3>
+  <div class="template-box">
+    <h4>Best For: When Online Representation Doesn't Match Experience</h4>
+    <p class="response">Hi [Name], We apologize that the real-life experience didn't match what you saw online. This is not the impression we want to give, and we're reviewing our [marketing/photos/descriptions] to ensure accuracy. We'd love the chance to show you what we're really about. Please contact us so we can make it right.</p>
+    <p class="meta">Tone: Honest and corrective &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Bad Review Response Checklist</h3>
+  <ul class="checklist">
+    <li><span class="checkbox"></span> Responded within 24 hours (ideally 2-4 hours)</li>
+    <li><span class="checkbox"></span> Opened with genuine empathy and apology</li>
+    <li><span class="checkbox"></span> Did NOT make excuses or blame the customer</li>
+    <li><span class="checkbox"></span> Offered a specific path to resolution</li>
+    <li><span class="checkbox"></span> Invited offline conversation</li>
+    <li><span class="checkbox"></span> Proofread multiple times for tone</li>
+    <li><span class="checkbox"></span> Had another person review before posting</li>
+  </ul>
+
+  <div class="example-box">
+    <p class="label">What NOT to Say</p>
+    <blockquote>
+      "Actually, you were wrong about the wait time. We were only closed for 20 minutes for a staff meeting, which is perfectly reasonable."<br/><br/>
+      "If you had a reservation like everyone else, you wouldn't have had to wait."<br/><br/>
+      "Most of our customers don't complain about this. Maybe you just had a bad day."
+    </blockquote>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">9</div>
+</section>
+
+<!-- ========== SECTION 3: NEUTRAL REVIEW RESPONSES ========== -->
+<section class="page" id="sec-neutral">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Neutral Review Responses</span>
+  </div>
+  <span class="section-num">Section 3</span>
+  <h2 class="section">Neutral Review Responses</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Neutral reviews (3 stars) are often overlooked but represent your biggest opportunity for improvement. Handle them right, and you can convert critics into fans.</p>
+
+  <h3>Template 1: The Constructive Feedback Request</h3>
+  <div class="template-box">
+    <h4>Best For: Neutral Reviews That Mention No Specific Issues</h4>
+    <p class="response">Dear [Name], Thank you for taking the time to review us! We appreciate your feedback, and we're always looking to improve. We noticed your experience was "fine" but not exceptional, and we'd love to understand why. Could you reach out to [email] with any specific feedback? Your insights help us become better.</p>
+    <p class="meta">Tone: Curious and improvement-focused &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Template 2: The "Almost There" Encouragement</h3>
+  <div class="template-box">
+    <h4>Best For: Reviews Mentioning Almost Meeting Expectations</h4>
+    <p class="response">Hi [Name], Thank you for your feedback! We agree that we were close to exceeding your expectations but fell short in [area]. We've noted this and are actively working on improvement. We'd love a second chance to show you the exceptional experience we strive for. Please reach out!</p>
+    <p class="meta">Tone: Acknowledging gaps, optimistic &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Template 3: The Invitation to Experience More</h3>
+  <div class="template-box">
+    <h4>Best For: First-Time Customers Who Were "Just Okay"</h4>
+    <p class="response">Dear [Name], Thanks for giving us a try! We understand that first impressions can sometimes be mixed, but we believe there's so much more to experience with us. Would you be willing to try us again? We'd love to show you the full range of what we offer. Use code SECONDCHANCE for [discount] on your next visit.</p>
+    <p class="meta">Tone: Encouraging and incentivizing &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Template 4: The Quiet Competitor</h3>
+  <div class="template-box">
+    <h4>Best For: Neutral Reviews with Room for Interpretation</h4>
+    <p class="response">Hi [Name], Thank you for your honest review! We appreciate that every business isn't for everyone, and that's okay. If you ever find yourself in need of [your service] again, we're here and ready to provide the best experience we can. Thanks for giving us a shot.</p>
+    <p class="meta">Tone: Graceful and non-pushy &middot; Response time: Within 48 hours</p>
+  </div>
+
+  <div class="callout">
+    <h4>Neutral vs. Negative</h4>
+    <p>Neutral reviews can quickly become negative if ignored. Respond promptly, express genuine interest in improvement, and offer a path to a better experience. 45% of consumers who receive a response to a 3-star review upgrade their rating.</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">10</div>
+</section>
+
+<section class="page" id="sec-neutral-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Neutral Review Responses (Continued)</span>
+  </div>
+  <span class="section-num">Section 3 &middot; Continued</span>
+  <h2 class="section">Neutral Review Responses</h2>
+  <div class="section-line"></div>
+
+  <h3>Template 5: The Industry Education</h3>
+  <div class="template-box">
+    <h4>Best For: Neutral Reviews Stemming from Industry Misunderstanding</h4>
+    <p class="response">Hi [Name], Thank you for your review! We understand that [specific aspect mentioned] might seem different compared to other options. In our industry, there's often a reason for our approach, and we'd love to explain. Could we connect to share more about how we're different and why?</p>
+    <p class="meta">Tone: Educational and informative &middot; Response time: Within 48 hours</p>
+  </div>
+
+  <h3>Template 6: The Expectation Alignment</h3>
+  <div class="template-box">
+    <h4>Best For: When Customer Expectations Weren't Met</h4>
+    <p class="response">Dear [Name], We appreciate your feedback, and it sounds like we didn't quite meet your expectations. We'd love to understand what you were expecting so we can either help you better or set accurate expectations for future customers. Could we connect offline to discuss? Your input is valuable to us.</p>
+    <p class="meta">Tone: Listening and adaptive &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <h3>Neutral Review Handling Matrix</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Review Type</th>
+        <th>Primary Action</th>
+        <th>Secondary Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>"It was okay"</td>
+        <td>Request specific feedback</td>
+        <td>Offer incentive to return</td>
+      </tr>
+      <tr>
+        <td>"Good but not great"</td>
+        <td>Identify specific gaps</td>
+        <td>Explain improvements coming</td>
+      </tr>
+      <tr>
+        <td>"Expected more for price"</td>
+        <td>Acknowledge value concern</td>
+        <td>Explain value proposition</td>
+      </tr>
+      <tr>
+        <td>"Wasn't what I expected"</td>
+        <td>Clarify offerings</td>
+        <td>Offer better information</td>
+      </tr>
+      <tr>
+        <td>"Nothing special"</td>
+        <td>Share unique aspects</td>
+        <td>Suggest what to try next</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Template 7: The Service Recovery Proactive</h3>
+  <div class="template-box">
+    <h4>Best For: Proactively Reaching Out After Neutral Reviews</h4>
+    <p class="response">Hi [Name], We noticed your recent visit, and while we're glad it was generally okay, we know it could have been better. We'd like to personally reach out and make it right. Please accept a complimentary [service/product] on us. We'd love a chance to show you what we're truly capable of.</p>
+    <p class="meta">Tone: Proactive service recovery &middot; Response time: Within 24 hours</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">11</div>
+</section>
+
+<!-- ========== SECTION 4: FALSE CLAIM RESPONSE GUIDE ========== -->
+<section class="page" id="sec-false">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>False Claim Response Guide</span>
+  </div>
+  <span class="section-num">Section 4</span>
+  <h2 class="section">False Claim Response Guide</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">False reviews are frustrating but common. Your response strategy must balance truth-telling with professionalism&mdash;never stooping to the reviewer's level.</p>
+
+  <div class="callout warning">
+    <h4>Legal Warning</h4>
+    <p>If a review contains defamation, false accusations of criminal behavior, or demonstrable lies that damage your business, consult with a lawyer before responding publicly. In some cases, legal action may be appropriate.</p>
+  </div>
+
+  <h3>Framework: The FACT Response Method</h3>
+  <div class="grid-2">
+    <div class="grid-card">
+      <h4>F - Feel Their Frustration</h4>
+      <p>Acknowledge that they felt something was wrong, even if you dispute their facts. "We understand that you felt [general concern]."</p>
+    </div>
+    <div class="grid-card">
+      <h4>A - Assert the Truth</h4>
+      <p>State your side of the story clearly, factually, and without defensiveness. "In reality, our records show [factual correction]."</p>
+    </div>
+    <div class="grid-card">
+      <h4>C - Courteous Correction Offer</h4>
+      <p>Offer to help clarify or correct any misunderstanding. "If there's been a miscommunication, we'd love to clear it up."</p>
+    </div>
+    <div class="grid-card">
+      <h4>T - Trust Through Action</h4>
+      <p>Invite them to contact you directly to resolve. "Please reach out so we can address this together."</p>
+    </div>
+  </div>
+
+  <h3>Template 1: The Minor Misunderstanding</h3>
+  <div class="template-box">
+    <h4>Best For: False Claims About Minor Details</h4>
+    <p class="response">Dear [Name], We appreciate you sharing your experience, but we'd like to clarify a few points. Our records indicate that [corrected information]. We understand how miscommunications can happen, and we're happy to discuss this further. Please reach out to [contact] so we can ensure your next experience is accurate and positive.</p>
+    <p class="meta">Tone: Professional and clarifying &middot; Response time: Same day</p>
+  </div>
+
+  <h3>Template 2: The "Never Happened" Response</h3>
+  <div class="template-box">
+    <h4>Best For: Claims About Events That Did Not Occur</h4>
+    <p class="response">Hi [Name], We're concerned about this review, as it doesn't reflect any experience we have record of. We take all reviews seriously, but we're unable to find any documentation matching your description. Could you please reach out so we can identify the source of this confusion? We'd like to ensure every customer receives our full attention.</p>
+    <p class="meta">Tone: Concerned but professional &middot; Response time: Within 2 hours</p>
+  </div>
+
+  <h3>Template 3: The "Wrong Business" Response</h3>
+  <div class="template-box">
+    <h4>Best For: Reviews Clearly Meant for Another Business</h4>
+    <p class="response">Hi [Name], We believe there may be some confusion, as this review doesn't align with our business practices. We specialize in [your specialty], not [their complaint]. It's possible you may be thinking of a different establishment. We hope you find the right business to address your concerns.</p>
+    <p class="meta">Tone: Polite and clarifying &middot; Response time: Same day</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">12</div>
+</section>
+
+<section class="page" id="sec-false-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>False Claim Response Guide (Continued)</span>
+  </div>
+  <span class="section-num">Section 4 &middot; Continued</span>
+  <h2 class="section">False Claim Response Guide</h2>
+  <div class="section-line"></div>
+
+  <h3>Template 4: The Competitor Review</h3>
+  <div class="template-box">
+    <h4>Best For: Suspiciously Positive Competitor Reviews</h4>
+    <p class="response">Hi [Name], This review doesn't seem to reflect a genuine experience with our business. It appears to be from a [competitor/representative], which isn't appropriate. We're committed to honest competition and authentic customer feedback. If you are a genuine customer, we'd love to hear from you directly.</p>
+    <p class="meta">Tone: Diplomatic and professional &middot; Response time: Same day</p>
+  </div>
+
+  <h3>False Claim Response Checklist</h3>
+  <ul class="checklist">
+    <li><span class="checkbox"></span> Documented the false claim with timestamp</li>
+    <li><span class="checkbox"></span> Reviewed your records for verification</li>
+    <li><span class="checkbox"></span> Consulted legal counsel if serious</li>
+    <li><span class="checkbox"></span> Prepared factual corrections</li>
+    <li><span class="checkbox"></span> Had another team member review response</li>
+    <li><span class="checkbox"></span> Maintained calm, professional tone throughout</li>
+    <li><span class="checkbox"></span> Kept response length appropriate (not too long)</li>
+  </ul>
+
+  <div class="callout">
+    <h4>When to Escalate</h4>
+    <p>If a false review contains allegations of criminal behavior, safety violations, discrimination, or health code issues, consult legal counsel immediately. These can have serious business implications beyond reputation.</p>
+  </div>
+
+  <h3>Platform-Specific Actions</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Platform</th>
+        <th>False Review Action</th>
+        <th>Timeline</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Google</td>
+        <td>Flag for policy violation</td>
+        <td>Can take 1-2 weeks</td>
+      </tr>
+      <tr>
+        <td>Yelp</td>
+        <td>Flag for review removal</td>
+        <td>3-5 business days</td>
+      </tr>
+      <tr>
+        <td>TripAdvisor</td>
+        <td>Report to fraud team</td>
+        <td>Varies</td>
+      </tr>
+      <tr>
+        <td>Facebook</td>
+        <td>Report as fake review</td>
+        <td>24-48 hours</td>
+      </tr>
+      <tr>
+        <td>Amazon</td>
+        <td>Request investigation</td>
+        <td>5-7 business days</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">13</div>
+</section>
+
+<!-- ========== SECTION 5: AI REVIEW RESPONSE PROMPTS ========== -->
+<section class="page" id="sec-prompts">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>AI Response Prompts</span>
+  </div>
+  <span class="section-num">Section 5</span>
+  <h2 class="section">AI Review Response Prompts</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Use ChatGPT, Claude, or any AI assistant to generate customized responses. These prompts are optimized for professional, human-sounding outputs.</p>
+
+  <h3>Prompt 1: Positive Review Response Generator</h3>
+  <div class="example-box">
+    <p class="label">Copy This Prompt</p>
+    <blockquote>
+      "You are a professional customer service representative for [Business Name]. Write a warm, genuine response to this 5-star review: "[Full review text]". Keep it under 100 words, use the reviewer's first name "[Name]", mention specific details from their review, and end with an invitation to return or connect on social media. Tone: friendly but professional."
+    </blockquote>
+  </div>
+
+  <h3>Prompt 2: Negative Review Response Generator</h3>
+  <div class="example-box">
+    <p class="label">Copy This Prompt</p>
+    <blockquote>
+      "You are a crisis management specialist for [Business Type]. Write a professional response to this negative review that acknowledges the customer's frustration, apologizes sincerely without admitting legal liability, offers a specific resolution, and invites offline follow-up: "[Full review text]". Keep it under 150 words. Tone: empathetic, professional, solution-oriented."
+    </blockquote>
+  </div>
+
+  <h3>Prompt 3: Neutral Review Response Generator</h3>
+  <div class="example-box">
+    <p class="label">Copy This Prompt</p>
+    <blockquote>
+      "You are a customer success manager for [Business Name]. Write a response to this 3-star review that shows genuine interest in improvement, asks for specific feedback, and offers an incentive to return: "[Full review text]". Keep it under 120 words. Tone: curious, encouraging, not pushy."
+    </blockquote>
+  </div>
+
+  <h3>Prompt 4: Custom Tone Generator</h3>
+  <div class="example-box">
+    <p class="label">Copy This Prompt</p>
+    <blockquote>
+      "You are a brand voice specialist for [Business Name]. Rewrite this review response in the following tone: [TONE - e.g., 'playful and casual like a friendly neighborhood coffee shop' OR 'professional and formal like a luxury hotel']. Original response: "[Original template]". Make it sound natural and authentic to the specified tone."
+    </blockquote>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">14</div>
+</section>
+
+<section class="page" id="sec-prompts-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>AI Response Prompts (Continued)</span>
+  </div>
+  <span class="section-num">Section 5 &middot; Continued</span>
+  <h2 class="section">AI Review Response Prompts</h2>
+  <div class="section-line"></div>
+
+  <h3>Prompt 5: Industry-Specific Adaptation</h3>
+  <div class="example-box">
+    <p class="label">Copy This Prompt</p>
+    <blockquote>
+      "You are an expert in the [INDUSTRY - e.g., restaurant/hospitality/Healthcare/Retail] industry. Rewrite this review response using industry-appropriate language, common practices, and professional standards: "[Base response]". Make it sound authentic to someone in this industry while maintaining the core message."
+    </blockquote>
+  </div>
+
+  <h3>Prompt 6: Multi-Language Response Generator</h3>
+  <div class="example-box">
+    <p class="label">Copy This Prompt</p>
+    <blockquote>
+      "Translate and adapt this review response for a customer who wrote in [LANGUAGE - e.g., Spanish/French/German]. Keep the same warmth and tone, adapt cultural nuances, and ensure the response feels natural to native speakers: "[Base English response]". Include a note about what was culturally adapted."
+    </blockquote>
+  </div>
+
+  <h3>Prompt 7: Bulk Response Generator</h3>
+  <div class="example-box">
+    <p class="label">Copy This Prompt</p>
+    <blockquote>
+      "You are a review response specialist. Generate unique, personalized responses for each of these 5 reviews. Make each response distinct - don't repeat phrases or structure. Reviews: [REVIEW 1], [REVIEW 2], [REVIEW 3], [REVIEW 4], [REVIEW 5]. Format as a numbered list with the response directly below each review."
+    </blockquote>
+  </div>
+
+  <h3>AI Prompt Best Practices</h3>
+  <ul>
+    <li><strong>Always provide the full review text</strong> &mdash; AI produces better results with complete context</li>
+    <li><strong>Specify tone explicitly</strong> &mdash; "Professional but warm" differs greatly from "Casual and playful"</li>
+    <li><strong>Include word limits</strong> &mdash; Keep responses focused and readable (under 150 words ideal)</li>
+    <li><strong>Review and personalize</strong> &mdash; AI generates starting points, always add your human touch</li>
+    <li><strong>Test different approaches</strong> &mdash; Try variations to find what resonates best</li>
+  </ul>
+
+  <div class="callout tip">
+    <h4>Pro Tip</h4>
+    <p>Create your own custom GPT or Claude project with your brand voice, common phrases, and these prompts pre-loaded for instant, consistent responses.</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">15</div>
+</section>
+
+<!-- ========== SECTION 6: TONE ADJUSTMENT GUIDE ========== -->
+<section class="page" id="sec-tone">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Tone Adjustment Guide</span>
+  </div>
+  <span class="section-num">Section 6</span>
+  <h2 class="section">Tone Adjustment Guide</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Different situations call for different tones. This guide helps you adapt your response style to match context, industry, and customer expectations.</p>
+
+  <h3>The Tone Spectrum</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Tone Level</th>
+        <th>Description</th>
+        <th>When to Use</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-neutral">1 - Formal</span></td>
+        <td>Corporate, professional, reserved</td>
+        <td>Legal, healthcare, financial services</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-neutral">2 - Professional</span></td>
+        <td>Business-appropriate, warm but correct</td>
+        <td>Most B2B, professional services</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-tip">3 - Friendly Professional</span></td>
+        <td>Approachable, helpful, conversational</td>
+        <td>Retail, restaurants, most service businesses</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-star">4 - Warm & Casual</span></td>
+        <td>Relaxed, personable, friendly</td>
+        <td>Boutiques, cafes, local businesses</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-star">5 - Very Casual</span></td>
+        <td>Conversational, fun, personality-driven</td>
+        <td>Younger brands, lifestyle, social media</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Quick Tone Adjustments</h3>
+  <div class="grid-2">
+    <div class="grid-card">
+      <h4>To Formalize</h4>
+      <ul>
+        <li>Use "We appreciate" instead of "Thanks"</li>
+        <li>Use "Our team will" instead of "We'll"</li>
+        <li>Use complete sentences</li>
+        <li>Remove contractions</li>
+        <li>Add professional sign-offs</li>
+      </ul>
+    </div>
+    <div class="grid-card">
+      <h4>To Casualize</h4>
+      <ul>
+        <li>Use "Hey" or "Hiya" instead of "Dear"</li>
+        <li>Use contractions freely</li>
+        <li>Add exclamation points</li>
+        <li>Include emoji (appropriate platforms)</li>
+        <li>Use first names always</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Industry Tone Expectations</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Industry</th>
+        <th>Expected Tone</th>
+        <th>Avoid</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Legal</td>
+        <td>Level 1-2 (Formal)</td>
+        <td>Slang, excessive warmth</td>
+      </tr>
+      <tr>
+        <td>Medical/Healthcare</td>
+        <td>Level 2 (Professional)</td>
+        <td>Over-familiarity, humor</td>
+      </tr>
+      <tr>
+        <td>Financial Services</td>
+        <td>Level 2 (Professional)</td>
+        <td>Cute phrases, informality</td>
+      </tr>
+      <tr>
+        <td>Restaurants/Cafes</td>
+        <td>Level 3-4 (Warm)</td>
+        <td>Stuffy corporate speak</td>
+      </tr>
+      <tr>
+        <td>Salons/Spas</td>
+        <td>Level 4 (Casual Warm)</td>
+        <td>Clinical language</td>
+      </tr>
+      <tr>
+        <td>Retail Fashion</td>
+        <td>Level 4-5 (Casual)</td>
+        <td>Generic corporate language</td>
+      </tr>
+      <tr>
+        <td>Tech Startups</td>
+        <td>Level 3-5 (Mixed)</td>
+        <td>Traditional corporate jargon</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">16</div>
+</section>
+
+<section class="page" id="sec-tone-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Tone Adjustment Guide (Continued)</span>
+  </div>
+  <span class="section-num">Section 6 &middot; Continued</span>
+  <h2 class="section">Tone Adjustment Guide</h2>
+  <div class="section-line"></div>
+
+  <h3>Tone by Review Type</h3>
+
+  <div class="template-box">
+    <h4>5-Star Reviews</h4>
+    <p class="response">Match the reviewer's energy. If they're enthusiastic, be enthusiastic. If they're measured, be appropriately appreciative. Don't overcorrect in the opposite direction.</p>
+  </div>
+
+  <div class="template-box">
+    <h4>Negative Reviews</h4>
+    <p class="response">Stay 1-2 levels above the reviewer's tone. If they're hostile, be calm. If they're upset, be soothing. Your professionalism demonstrates stability and care.</p>
+  </div>
+
+  <div class="template-box">
+    <h4>Neutral Reviews</h4>
+    <p class="response">Meet them where they are. Neutral deserves curious and encouraging, not overly apologetic or overly enthusiastic. Find the middle ground.</p>
+  </div>
+
+  <h3>Tone Quick-Check Questions</h3>
+  <ul class="checklist">
+    <li><span class="checkbox"></span> Would a potential customer be impressed by this response?</li>
+    <li><span class="checkbox"></span> Does this sound like our brand, not a robot?</li>
+    <li><span class="checkbox"></span> Is this response appropriate for our industry?</li>
+    <li><span class="checkbox"></span> Would we be proud to show this to investors/partners?</li>
+    <li><span class="checkbox"></span> Does this response add to or detract from trust?</li>
+    <li><span class="checkbox"></span> Have I read it out loud to check flow?</li>
+  </ul>
+
+  <div class="callout">
+    <h4>Tone Consistency Matters</h4>
+    <p>Your review responses become part of your brand identity. A single inconsistent response can confuse customers about who you are. Choose your tone range and stick to it across all responses.</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">17</div>
+</section>
+
+<!-- ========== SECTION 7: BRAND VOICE CHECKLIST ========== -->
+<section class="page" id="sec-brand">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Brand Voice Checklist</span>
+  </div>
+  <span class="section-num">Section 7</span>
+  <h2 class="section">Brand Voice Checklist</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Consistent brand voice in review responses builds recognition and trust. Use this checklist to ensure every response sounds like YOU.</p>
+
+  <h3>Before You Respond: Voice Verification</h3>
+  <ul class="checklist">
+    <li><span class="checkbox"></span> Have I defined my brand's personality type?</li>
+    <li><span class="checkbox"></span> Do I know my 3-5 core voice attributes?</li>
+    <li><span class="checkbox"></span> Have I written my "this but not that" statements?</li>
+    <li><span class="checkbox"></span> Do I have my standard sign-off approved?</li>
+    <li><span class="checkbox"></span> Is my response template customized to my voice?</li>
+  </ul>
+
+  <h3>Brand Voice Attributes Examples</h3>
+  <div class="grid-2">
+    <div class="grid-card">
+      <h4>Classic Professional</h4>
+      <p>
+        <strong>Warm:</strong> Yes<br/>
+        <strong>Formal:</strong> Yes<br/>
+        <strong>Playful:</strong> No<br/>
+        <strong>Witty:</strong> No<br/>
+        <strong>Casual:</strong> No
+      </p>
+      <p style="margin-top:3mm;font-size:8pt;color:var(--mute);">Example: "We appreciate your thoughtful feedback..."</p>
+    </div>
+    <div class="grid-card">
+      <h4>Friendly Neighborhood</h4>
+      <p>
+        <strong>Warm:</strong> Yes<br/>
+        <strong>Formal:</strong> No<br/>
+        <strong>Playful:</strong> Yes<br/>
+        <strong>Witty:</strong> Sometimes<br/>
+        <strong>Casual:</strong> Yes
+      </p>
+      <p style="margin-top:3mm;font-size:8pt;color:var(--mute);">Example: "You rock! So glad you loved it..."</p>
+    </div>
+    <div class="grid-card">
+      <h4>Premium Boutique</h4>
+      <p>
+        <strong>Warm:</strong> Yes<br/>
+        <strong>Formal:</strong> Yes<br/>
+        <strong>Playful:</strong> No<br/>
+        <strong>Witty:</strong> No<br/>
+        <strong>Casual:</strong> No
+      </p>
+      <p style="margin-top:3mm;font-size:8pt;color:var(--mute);">Example: "Thank you for your valued patronage..."</p>
+    </div>
+    <div class="grid-card">
+      <h4>Tech-Forward Startup</h4>
+      <p>
+        <strong>Warm:</strong> Yes<br/>
+        <strong>Formal:</strong> No<br/>
+        <strong>Playful:</strong> Yes<br/>
+        <strong>Witty:</strong> Yes<br/>
+        <strong>Casual:</strong> Yes
+      </p>
+      <p style="margin-top:3mm;font-size:8pt;color:var(--mute);">Example: "You get it! This is exactly why we built this..."</p>
+    </div>
+  </div>
+
+  <h3>Voice "This But Not That" Template</h3>
+  <div class="example-box">
+    <p class="label">Fill In Your Brand Voice</p>
+    <blockquote>
+      Our voice is [ADJECTIVE] but not [OPPOSITE].<br/>
+      We are [ADJECTIVE] but not [OPPOSITE].<br/>
+      We say "[EXAMPLE PHRASE]" not "[DON'T SAY THIS]".<br/>
+      We respond to reviews with [TONE] but never [AVOID].
+    </blockquote>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">18</div>
+</section>
+
+<section class="page" id="sec-brand-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Brand Voice Checklist (Continued)</span>
+  </div>
+  <span class="section-num">Section 7 &middot; Continued</span>
+  <h2 class="section">Brand Voice Checklist</h2>
+  <div class="section-line"></div>
+
+  <h3>Review Response Formatting Rules</h3>
+  <ul class="checklist">
+    <li><span class="checkbox"></span> Maximum length: ___ words (we recommend 75-150)</li>
+    <li><span class="checkbox"></span> Always/normally/never use contractions</li>
+    <li><span class="checkbox"></span> Standard sign-off: ___</li>
+    <li><span class="checkbox"></span> Response attribution: Owner name / Generic business name</li>
+    <li><span class="checkbox"></span> Emoji usage: Allowed / Not allowed / Specific ones only</li>
+    <li><span class="checkbox"></span> Exclamation points: Unlimited / One per response / None</li>
+  </ul>
+
+  <h3>Common Brand Voice Mistakes to Avoid</h3>
+  <div class="callout warning">
+    <h4>Mistake #1: Template Overload</h4>
+    <p>Using the same response template verbatim makes customers feel like they're interacting with a robot. Mix up your templates and add personal touches.</p>
+  </div>
+  <div class="callout warning">
+    <h4>Mistake #2: Inconsistent Personality</h4>
+    <p>Being formal in one response and casual in the next creates cognitive dissonance. Choose your voice and commit.</p>
+  </div>
+  <div class="callout warning">
+    <h4>Mistake #3: Ignoring Feedback</h4>
+    <p>If reviewers consistently react negatively to certain phrases or approaches, take note and adjust your voice accordingly.</p>
+  </div>
+
+  <h3>Voice Audit Questions</h3>
+  <p>If you answered "no" to any of these, adjust your response approach:</p>
+  <ul>
+    <li>Do my responses sound like me, not a corporation?</li>
+    <li>Would a friend recognize this as my writing?</li>
+    <li>Am I using the same level of enthusiasm for all review types?</li>
+    <li>Do my responses reflect my industry appropriately?</li>
+    <li>Am I showing personality while remaining professional?</li>
+  </ul>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">19</div>
+</section>
+
+<!-- ========== SECTION 8: PUBLIC VS PRIVATE RESPONSE RULES ========== -->
+<section class="page" id="sec-public">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Public vs Private Response Rules</span>
+  </div>
+  <span class="section-num">Section 8</span>
+  <h2 class="section">Public vs Private Response Rules</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Knowing when to respond publicly versus taking the conversation private is a critical skill. The wrong choice can escalate issues or miss recovery opportunities.</p>
+
+  <h3>Decision Framework</h3>
+  <div class="grid-2">
+    <div class="grid-card" style="border-left: 3pt solid #16a34a;">
+      <h4 style="color:#16a34a;">Always Public</h4>
+      <ul>
+        <li>All 5-star reviews (to build goodwill)</li>
+        <li>All positive mentions</li>
+        <li>Neutral reviews (shows engagement)</li>
+        <li>General complaints (educate others)</li>
+        <li>Competitor mentions</li>
+      </ul>
+    </div>
+    <div class="grid-card" style="border-left: 3pt solid #dc2626;">
+      <h4 style="color:#dc2626;">Always Private</h4>
+      <ul>
+        <li>Detailed personal grievances</li>
+        <li>Legal/liability discussions</li>
+        <li>Refund negotiations</li>
+        <li>Sensitive health information</li>
+        <li>Ongoing disputes</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Hybrid Response Strategy</h3>
+  <p class="lead">For sensitive issues, use BOTH public and private responses:</p>
+
+  <div class="template-box">
+    <h4>Step 1: Public Acknowledgment</h4>
+    <p class="response">"Hi [Name], Thank you for sharing your experience. We're sorry to hear this wasn't up to our standards. We're looking into this and would love to connect directly to make it right. Please reach out to [private contact method]."</p>
+  </div>
+
+  <div class="template-box">
+    <h4>Step 2: Private Follow-Up</h4>
+    <p class="response">"Hi [Name], Following up on your review. We've looked into your concern and [specific resolution]. We value your business and hope you'll give us another chance to prove ourselves. [Personal touch based on situation]."</p>
+  </div>
+
+  <h3>Response Method by Review Type</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Review Type</th>
+        <th>Primary Response</th>
+        <th>Secondary Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>5-Star (detailed)</td>
+        <td>Public</td>
+        <td>None needed</td>
+      </tr>
+      <tr>
+        <td>5-Star (generic)</td>
+        <td>Public</td>
+        <td>None needed</td>
+      </tr>
+      <tr>
+        <td>4-Star with issue</td>
+        <td>Public + Private</td>
+        <td>Private follow-up</td>
+      </tr>
+      <tr>
+        <td>3-Star neutral</td>
+        <td>Public</td>
+        <td>Private if needed</td>
+      </tr>
+      <tr>
+        <td>1-2 Star with solution</td>
+        <td>Public + Private</td>
+        <td>Private follow-up</td>
+      </tr>
+      <tr>
+        <td>False/competitor</td>
+        <td>Public (fact-based)</td>
+        <td>Platform report</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">20</div>
+</section>
+
+<section class="page" id="sec-public-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Public vs Private Rules (Continued)</span>
+  </div>
+  <span class="section-num">Section 8 &middot; Continued</span>
+  <h2 class="section">Public vs Private Response Rules</h2>
+  <div class="section-line"></div>
+
+  <h3>Platform-Specific Considerations</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Platform</th>
+        <th>Public Visibility</th>
+        <th>Recommended Approach</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Google</td>
+        <td>High - shown in search</td>
+        <td>Always respond publicly; high visibility impact</td>
+      </tr>
+      <tr>
+        <td>Yelp</td>
+        <td>Medium - filtered reviews exist</td>
+        <td>Focus on unfiltered; respond normally</td>
+      </tr>
+      <tr>
+        <td>Facebook</td>
+        <td>Medium - friends see reviews</td>
+        <td>Keep it friendly; high social visibility</td>
+      </tr>
+      <tr>
+        <td>TripAdvisor</td>
+        <td>High - travel planners read</td>
+        <td>Be extra thorough; international audience</td>
+      </tr>
+      <tr>
+        <td>Industry-specific</td>
+        <td>Varies</td>
+        <td>Match platform norms; ask if unsure</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Private Response Methods</h3>
+  <ul>
+    <li><strong>Direct Message (DM)</strong> &mdash; For social platform reviews</li>
+    <li><strong>Email</strong> &mdash; Provide in public response; most professional</li>
+    <li><strong>Phone Call</strong> &mdash; For escalated or high-value situations</li>
+    <li><strong>In-Person</strong> &mdash; For local businesses when appropriate</li>
+  </ul>
+
+  <div class="callout tip">
+    <h4>Best Practice</h4>
+    <p>Always move complex or sensitive conversations to private channels. Your public response should always invite them to connect privately, never contain personal details or extended back-and-forth.</p>
+  </div>
+
+  <h3>What NOT to Include in Public Responses</h3>
+  <ul>
+    <li>Personal customer information (addresses, phone numbers, full names)</li>
+    <li>Detailed refund or compensation amounts</li>
+    <li>Internal dispute details</li>
+    <li>Legal threats or liability statements</li>
+    <li>Extended explanations that sound defensive</li>
+    <li>Links to private resolution forms (use text instead)</li>
+  </ul>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">21</div>
+</section>
+
+<!-- ========== SECTION 9: REVIEW RECOVERY SCRIPT ========== -->
+<section class="page" id="sec-recovery">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Review Recovery Script</span>
+  </div>
+  <span class="section-num">Section 9</span>
+  <h2 class="section">Review Recovery Script</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Transform negative experiences into loyal customers. This step-by-step recovery process turns critics into advocates when executed properly.</p>
+
+  <h3>The 5-Step Recovery Framework</h3>
+  <div class="grid-2 avoid-break">
+    <div class="grid-card">
+      <h4>Step 1: Acknowledge</h4>
+      <p>Within 2 hours, acknowledge the review publicly. Show you care before trying to fix anything.</p>
+      <p style="margin-top:3mm;font-size:8pt;color:var(--mute);">Public response: "Thank you for bringing this to our attention..."</p>
+    </div>
+    <div class="grid-card">
+      <h4>Step 2: Apologize</h4>
+      <p>Sincere apology without qualification. No "but" statements. Own the experience.</p>
+      <p style="margin-top:3mm;font-size:8pt;color:var(--mute);">Public response: "We're genuinely sorry that this happened..."</p>
+    </div>
+    <div class="grid-card">
+      <h4>Step 3: Investigate</h4>
+      <p>Review facts internally. Determine root cause. Prepare your response to their specific concern.</p>
+      <p style="margin-top:3mm;font-size:8pt;color:var(--mute);">Private action: Check records, talk to staff, document timeline</p>
+    </div>
+    <div class="grid-card">
+      <h4>Step 4: Resolve</h4>
+      <p>Offer specific solution. Make it easy. Go above and beyond when appropriate.</p>
+      <p style="margin-top:3mm;font-size:8pt;color:var(--mute);">Private response: "Here's what we'd like to do..."</p>
+    </div>
+  </div>
+
+  <div class="template-box" style="margin-top:8mm;">
+    <h4>Step 5: Follow-Up & Request Update</h4>
+    <p class="response">"Hi [Name], Following up on your experience at [Business Name]. We wanted to let you know we've [specific action taken] and would love to invite you back to experience the improvements. As a token of our appreciation, we'd like to offer you [specific compensation]. We hope you'll give us another chance to show you the experience you deserve."</p>
+    <p class="meta">Timing: 5-7 days after initial response &middot; Method: Private email or DM</p>
+  </div>
+
+  <h3>Recovery Script by Issue Type</h3>
+
+  <div class="template-box">
+    <h4>Service Failure Recovery</h4>
+    <p class="response">"We've spoken with our team about what happened, and [specific team member] has been retrained on [specific area]. We've also implemented [system/process improvement] to prevent this in the future. To make it right, we'd like to invite you back for a complimentary [service/product] on your next visit. Your feedback is helping us improve."</p>
+  </div>
+
+  <div class="template-box">
+    <h4>Product Defect Recovery</h4>
+    <p class="response">"After investigating your concern, we've confirmed that [finding]. We're issuing a full refund plus [additional compensation] and have updated our quality control processes. If you'd like to try our product again, we'd be happy to send you a replacement at no charge. We'd love to earn back your trust."</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">22</div>
+</section>
+
+<section class="page" id="sec-recovery-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Review Recovery Script (Continued)</span>
+  </div>
+  <span class="section-num">Section 9 &middot; Continued</span>
+  <h2 class="section">Review Recovery Script</h2>
+  <div class="section-line"></div>
+
+  <div class="template-box">
+    <h4>Wait Time/Speed Recovery</h4>
+    <p class="response">"We've analyzed our [process/appointment system/staffing] and made changes to reduce wait times. We've also implemented [specific improvement]. To thank you for your patience, please enjoy [discount/free item] on your next visit. We hope the next time is a much better experience."</p>
+  </div>
+
+  <div class="template-box">
+    <h4>Staff Behavior Recovery</h4>
+    <p class="response">"We've spoken directly with [staff member] about your experience. [He/She/They] sincerely apologize if [specific behavior] made you feel [specific emotion]. We've used your feedback as a coaching opportunity, and additional training has been completed. We hope you'll give [staff member] another chance to serve you better."</p>
+  </div>
+
+  <div class="template-box">
+    <h4>Pricing/Value Recovery</h4>
+    <p class="response">"We've reviewed our pricing and want to better communicate the value you receive. [Explain specific value proposition]. We'd also like to offer you [discount/loyalty benefit] for your next purchase. We understand price is important and want to ensure you feel the value is there every time."</p>
+  </div>
+
+  <h3>Recovery Success Metrics</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th>Target</th>
+        <th>How to Track</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Review Update Rate</td>
+        <td>25-30% updated after recovery</td>
+        <td>Monitor reviewed monthly</td>
+      </tr>
+      <tr>
+        <td>Return Customer Rate</td>
+        <td>40-50% return after recovery</td>
+        <td>Track customer revisit</td>
+      </tr>
+      <tr>
+        <td>Recovery Response Time</td>
+        <td>&lt; 2 hours initial</td>
+        <td>Set alert system</td>
+      </tr>
+      <tr>
+        <td>Customer Lifetime Value</td>
+        <td>Same or higher post-recovery</td>
+        <td>Track purchase history</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <h4>When Recovery Fails</h4>
+    <p>Some customers simply won't be recovered, and that's okay. Document the interaction, learn from it, and move on. Not every negative review is salvageable, and trying too hard can sometimes make things worse.</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">23</div>
+</section>
+
+<!-- ========== SECTION 10: MONTHLY REVIEW AUDIT SHEET ========== -->
+<section class="page" id="sec-audit">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Monthly Review Audit Sheet</span>
+  </div>
+  <span class="section-num">Section 10</span>
+  <h2 class="section">Monthly Review Audit Sheet</h2>
+  <div class="section-line"></div>
+
+  <p class="lead">Stay on top of your online reputation with monthly audits. This structured approach ensures no review goes unnoticed and patterns are identified early.</p>
+
+  <h3>Monthly Audit Checklist</h3>
+  <ul class="checklist">
+    <li><span class="checkbox"></span> Pull all reviews from all platforms for past 30 days</li>
+    <li><span class="checkbox"></span> Calculate average rating by platform</li>
+    <li><span class="checkbox"></span> Identify response rate percentage</li>
+    <li><span class="checkbox"></span> Categorize reviews by type (positive/negative/neutral)</li>
+    <li><span class="checkbox"></span> Identify recurring themes in negative reviews</li>
+    <li><span class="checkbox"></span> Document response times and adherence to SLA</li>
+    <li><span class="checkbox"></span> Review competitor ratings for comparison</li>
+    <li><span class="checkbox"></span> Update templates based on new patterns</li>
+    <li><span class="checkbox"></span> Schedule follow-ups for recovered reviews</li>
+    <li><span class="checkbox"></span> Prepare report for stakeholders</li>
+  </ul>
+
+  <h3>Monthly Metrics Dashboard</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th>This Month</th>
+        <th>Last Month</th>
+        <th>Change</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Total Reviews</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>+/- _____</td>
+      </tr>
+      <tr>
+        <td>Average Rating</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>+/- _____</td>
+      </tr>
+      <tr>
+        <td>5-Star Reviews</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>+/- _____</td>
+      </tr>
+      <tr>
+        <td>1-2 Star Reviews</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>+/- _____</td>
+      </tr>
+      <tr>
+        <td>Response Rate</td>
+        <td>_____ %</td>
+        <td>_____ %</td>
+        <td>+/- _____</td>
+      </tr>
+      <tr>
+        <td>Avg Response Time</td>
+        <td>_____ hrs</td>
+        <td>_____ hrs</td>
+        <td>+/- _____</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Negative Review Analysis</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Issue Category</th>
+        <th>Count</th>
+        <th>% of Total</th>
+        <th>Action Plan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Service Quality</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+      </tr>
+      <tr>
+        <td>Wait Time</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+      </tr>
+      <tr>
+        <td>Product Quality</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+      </tr>
+      <tr>
+        <td>Staff Behavior</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+      </tr>
+      <tr>
+        <td>Pricing/Value</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+      </tr>
+      <tr>
+        <td>Cleanliness</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+      </tr>
+      <tr>
+        <td>Other</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">24</div>
+</section>
+
+<section class="page" id="sec-audit-2">
+  <div class="running-header">
+    <span>AI Review Response Vault</span>
+    <span>Monthly Review Audit (Continued)</span>
+  </div>
+  <span class="section-num">Section 10 &middot; Continued</span>
+  <h2 class="section">Monthly Review Audit Sheet</h2>
+  <div class="section-line"></div>
+
+  <h3>Competitor Comparison</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Competitor</th>
+        <th>Google Rating</th>
+        <th>Yelp Rating</th>
+        <th># Reviews</th>
+        <th>Response Rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Your Business</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____ %</td>
+      </tr>
+      <tr>
+        <td>Competitor A</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____ %</td>
+      </tr>
+      <tr>
+        <td>Competitor B</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____ %</td>
+      </tr>
+      <tr>
+        <td>Competitor C</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____</td>
+        <td>_____ %</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Action Items for Next Month</h3>
+  <ul class="checklist">
+    <li><span class="checkbox"></span> Implement [specific improvement] based on top complaint</li>
+    <li><span class="checkbox"></span> Update templates to address new issue patterns</li>
+    <li><span class="checkbox"></span> Schedule training for staff on [topic]</li>
+    <li><span class="checkbox"></span> Set up alert system for reviews under 3 stars</li>
+    <li><span class="checkbox"></span> Reach out to [number] past negative reviewers for follow-up</li>
+    <li><span class="checkbox"></span> Review and update response templates</li>
+    <li><span class="checkbox"></span> Research [competitor] for best practices</li>
+  </ul>
+
+  <h3>Annual Review Health Score</h3>
+  <div class="example-box">
+    <p class="label">Calculate Your Annual Score</p>
+    <table style="margin:0;">
+      <tbody>
+        <tr>
+          <td>Average Annual Rating</td>
+          <td>_____ / 5.0</td>
+        </tr>
+        <tr>
+          <td>Total Reviews Received</td>
+          <td>_____</td>
+        </tr>
+        <tr>
+          <td>Response Rate (Annual)</td>
+          <td>_____ %</td>
+        </tr>
+        <tr>
+          <td>Reviews Updated After Response</td>
+          <td>_____ %</td>
+        </tr>
+        <tr>
+          <td>Net Promoter Score (if tracked)</td>
+          <td>_____</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout tip" style="margin-top:8mm;">
+    <h4>Final Note</h4>
+    <p>Review management is an ongoing process, not a one-time task. Use this audit sheet monthly, adjust your strategies based on data, and continuously improve your response approach. Your reputation is your most valuable asset.</p>
+  </div>
+
+  <div class="footer-meta">AI Review Response Vault &middot; Professional Edition</div>
+  <div class="running-footer">25</div>
+</section>
+
+<!-- ========== BACK MATTER ========== -->
+<section class="page" id="back-matter" style="text-align:center;padding-top:50mm;">
+  <div style="max-width:100mm;margin:0 auto;">
+    <h2 style="font-size:18pt;color:var(--ink);margin-bottom:8mm;">Ready to Master Your Review Responses?</h2>
+    <p style="font-size:11pt;color:var(--mute);margin-bottom:15mm;line-height:1.6;">
+      This vault contains everything you need to respond to any review with confidence. Keep it handy, customize the templates to your brand voice, and remember: every response is an opportunity.
+    </p>
+    <div style="height:1pt;background:var(--rule);margin-bottom:15mm;"></div>
+    <p style="font-size:8pt;color:var(--mute);">
+      AI Review Response Vault<br/>
+      Version 1.0 &middot; 2026<br/>
+      Professional Edition
+    </p>
+  </div>
+  <div class="running-footer">26</div>
+</section>
+
+</body>
+</html>
